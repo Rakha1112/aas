@@ -1,0 +1,62 @@
+%% Mermaid ER diagram for the Digital Library schema
+%% Save as `docs/database-er.mmd` and preview with a Mermaid-enabled viewer
+
+erDiagram
+    USERS {
+        INT id PK "primary key"
+        VARCHAR email
+        VARCHAR nip
+        VARCHAR name
+        VARCHAR password_hash
+        ENUM role
+        ENUM status
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    CATEGORIES {
+        INT id PK
+        VARCHAR name
+        VARCHAR slug
+        TIMESTAMP created_at
+    }
+
+    BOOKS {
+        INT id PK
+        VARCHAR title
+        VARCHAR author
+        INT category_id FK "references CATEGORIES.id"
+        TEXT description
+        VARCHAR cover_url
+        INT available_stock
+        DECIMAL rating
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    BORROWS {
+        INT id PK
+        INT user_id FK "references USERS.id"
+        INT book_id FK "references BOOKS.id"
+        ENUM status
+        TIMESTAMP requested_at
+        TIMESTAMP approved_at
+        TIMESTAMP picked_up_at
+        TIMESTAMP completed_at
+        TIMESTAMP rejected_at
+        TEXT notes
+    }
+
+    PROMOTIONS {
+        INT id PK
+        VARCHAR title
+        TEXT description
+        TIMESTAMP starts_at
+        TIMESTAMP ends_at
+        TINYINT active
+    }
+
+    %% Relationships
+    USERS ||--o{ BORROWS : "places"
+    BOOKS ||--o{ BORROWS : "is_in"
+    CATEGORIES ||--o{ BOOKS : "contains"

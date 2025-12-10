@@ -1,0 +1,5 @@
+{
+  "powerquery.client.additionalSymbolsDirectories": [
+    "c:/laragon/www/Rakha/digital-library/.vscode/excel-pq-symbols"
+  ]
+}

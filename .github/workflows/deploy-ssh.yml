@@ -1,0 +1,64 @@
+name: Deploy to Self-Hosted Server
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18.x"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+        env:
+          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: |
+            cd ${{ secrets.DEPLOY_PATH || '/home/ubuntu/digital-library' }}
+
+            # Pull latest code
+            git pull origin main
+
+            # Install dependencies
+            npm ci --production
+
+            # Build application
+            npm run build
+
+            # Restart with PM2
+            pm2 restart digital-library || pm2 start npm --name digital-library -- start
+
+            # Save PM2 configuration
+            pm2 save
+
+            echo "✅ Deployment completed successfully!"
+
+      - name: Notify Deployment
+        if: success()
+        run: echo "🚀 Application deployed to production server"
+
+      - name: Notify Failure
+        if: failure()
+        run: echo "❌ Deployment failed - check logs"
